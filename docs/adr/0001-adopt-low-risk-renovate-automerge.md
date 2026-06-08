@@ -15,6 +15,7 @@ This preset controls which Renovate updates are eligible for automatic merge.
 ## Decision
 
 Enable pull-request-based Renovate automerge for low-risk dependency updates.
+Use platform-native automerge so GitHub merges the pull request after repository rules and required checks are satisfied.
 
 Renovate should use squash merge for automatically merged pull requests.
 The shared preset enables automerge for minor, patch, pin, pin-digest, digest, and lock-file maintenance updates.

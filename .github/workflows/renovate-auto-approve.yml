@@ -1,0 +1,77 @@
+name: Renovate Auto Approve
+
+on:
+  workflow_run:
+    workflows:
+      - Common Lint
+    types:
+      - completed
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  approve:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Approve eligible Renovate PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_PULL_REQUESTS: ${{ toJson(github.event.workflow_run.pull_requests) }}
+        run: |
+          set -euo pipefail
+
+          pr_number="$(jq -r '.[0].number // empty' <<< "$RUN_PULL_REQUESTS")"
+
+          if [ -z "$pr_number" ]; then
+            owner="${REPOSITORY%%/*}"
+            pr_number="$(gh pr list \
+              --repo "$REPOSITORY" \
+              --head "$owner:$HEAD_BRANCH" \
+              --state open \
+              --json number \
+              --jq '.[0].number // empty')"
+          fi
+
+          if [ -z "$pr_number" ]; then
+            echo "No pull request found for $HEAD_BRANCH."
+            exit 0
+          fi
+
+          pr_json="$(gh pr view "$pr_number" \
+            --repo "$REPOSITORY" \
+            --json author,isDraft,labels,state)"
+
+          eligible="$(jq -r '
+            .author.login == "renovate[bot]" and
+            .state == "OPEN" and
+            (.isDraft | not) and
+            any(.labels[].name; . == "renovate-automerge")
+          ' <<< "$pr_json")"
+
+          if [ "$eligible" != "true" ]; then
+            echo "Pull request #$pr_number is not an eligible Renovate automerge PR."
+            exit 0
+          fi
+
+          approval_count="$(gh pr view "$pr_number" \
+            --repo "$REPOSITORY" \
+            --json reviews \
+            --jq '[.reviews[] | select(.author.login == "github-actions[bot]" and .state == "APPROVED")] | length')"
+
+          if [ "$approval_count" != "0" ]; then
+            echo "Pull request #$pr_number is already approved by github-actions[bot]."
+            exit 0
+          fi
+
+          gh pr review "$pr_number" \
+            --repo "$REPOSITORY" \
+            --approve \
+            --body "CI passed; approving this eligible Renovate automerge PR."

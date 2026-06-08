@@ -14,6 +14,7 @@
   "commitMessageAction": "update",
   "automergeType": "pr",
   "automergeStrategy": "squash",
+  "platformAutomerge": true,
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true
@@ -117,8 +118,16 @@
     },
     {
       "description": "Automerge low-risk dependency updates after required checks pass",
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "automerge": true
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "lockFileMaintenance"
+      ],
+      "automerge": true,
+      "addLabels": ["renovate-automerge"]
     }
   ]
 }
