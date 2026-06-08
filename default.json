@@ -12,6 +12,12 @@
   "assignees": ["daaa1k"],
   "prConcurrentLimit": 10,
   "commitMessageAction": "update",
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
   "github-actions": {
     "managerFilePatterns": [
       "/(^|/)\\.(?:github|gitea|forgejo)/(?:workflows|actions)/.+\\.ya?ml\\.jinja$/"
@@ -108,6 +114,11 @@
       "description": "Do not apply minimum release age to daaa1k/common-config",
       "matchPackageNames": ["daaa1k/common-config"],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Automerge low-risk dependency updates after required checks pass",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "automerge": true
     }
   ]
 }
