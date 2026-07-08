@@ -1,6 +1,6 @@
 name: Renovate Auto Approve
 
-on:
+on: # zizmor: ignore[dangerous-triggers] Intentional CI-gated approval workflow; see docs/adr/0002-approve-eligible-renovate-automerge-prs-after-ci.md.
   workflow_run:
     workflows:
       - Common Lint
